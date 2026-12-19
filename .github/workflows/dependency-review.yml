@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
           comment-summary-in-pr: on-failure
@@ -36,5 +36,10 @@ jobs:
           # MIT, and its lsp directory, which only the templ command uses, is
           # BSD-3-Clause; GitHub reports the pair as
           # LicenseRef-bad-mit-bsd-3-clause instead of both licenses.
+          # github.com/sassoftware/relic/v8, which GoReleaser requires, is
+          # Apache-2.0; GitHub adds LicenseRef-scancode-dco-1.1 for its
+          # ContributorAgreement.txt, the Developer Certificate of Origin that
+          # contributors sign off, which sets no terms for users.
           allow-dependencies-licenses: >-
-            pkg:golang/github.com/a-h/templ
+            pkg:golang/github.com/a-h/templ,
+            pkg:golang/github.com/sassoftware/relic/v8
