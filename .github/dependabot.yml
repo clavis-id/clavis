@@ -15,6 +15,17 @@ updates:
       go-modules:
         patterns: ["*"]
 
+  # Base image of the released container.
+  - package-ecosystem: docker
+    directory: "/deploy/docker"
+    schedule:
+      interval: weekly
+      day: monday
+    target-branch: develop
+    commit-message:
+      prefix: build
+      include: scope
+
   # Images and runner dependencies of the conformance suite harness.
   - package-ecosystem: docker-compose
     directory: "/conformance"
