@@ -29,10 +29,14 @@ times, so a release can be rebuilt bit for bit from its tag.
 3. The Release workflow creates a draft GitHub release. Its notes list the commits since the
    previous tag, grouped by type, followed by the image name and a link to the verification
    steps. Add a short summary of the release at the top, review the artifacts, then publish it.
+   The workflow ends by scanning the images for known vulnerabilities: if that fails, do not
+   publish the draft.
 
 Test the configuration locally with `make release-snapshot` (no signing, no SBOM, nothing
 published). Pull requests that change release files run the same snapshot in CI, including a
-smoke test of the image and the release binary size check.
+smoke test of the image, a scan of the images for known vulnerabilities (`make scan-image`) and
+the release binary size check. Every night the Published image workflow scans the images of the
+latest release, to notice vulnerabilities found after it was published.
 
 ## Running the image
 

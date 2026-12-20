@@ -22,6 +22,7 @@ FUZZTIME ?= 30s
 # PostgreSQL parser needs CGo.
 SQLC_IMAGE ?= sqlc/sqlc:1.31.1@sha256:70f53171d27b2424e9358869975455a6e955a5aa8e58a998a270a6e34e525537
 POSTGRES_IMAGE ?= postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+OSV_SCANNER_IMAGE ?= ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
 POSTGRES_CONTAINER ?= clavis-test-postgres
 POSTGRES_PORT ?= 55432
 
@@ -146,6 +147,13 @@ check: tidy-check lint vuln test ## Run the checks that CI runs on every pull re
 release-snapshot: ## Build release archives and images locally, without signing or publishing
 	$(call TOOL,goreleaser) check
 	$(call TOOL,goreleaser) release --snapshot --clean --skip=sign,sbom
+
+.PHONY: scan-image
+scan-image: ## Report known vulnerabilities in a local container image (IMAGE=name)
+	@test -n "$(IMAGE)" || { echo "usage: make scan-image IMAGE=name"; exit 2; }
+	@mkdir -p dist/scan
+	docker save -o dist/scan/image.tar "$(IMAGE)"
+	docker run --rm --volume "$(CURDIR)/dist/scan:/scan:ro" $(OSV_SCANNER_IMAGE) scan image --archive /scan/image.tar
 
 .PHONY: clean
 clean: ## Remove build and test artifacts

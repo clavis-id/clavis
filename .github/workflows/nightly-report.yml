@@ -1,0 +1,49 @@
+name: Nightly report
+
+# Opens an issue when a scheduled run fails and closes it when a later one
+# passes, so a red nightly run does not go unnoticed. It never checks out or
+# runs code from the run it reports on.
+on:
+  workflow_run:
+    workflows: [CI, Conformance, CodeQL, Published image]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: nightly-report-${{ github.event.workflow_run.name }}
+
+jobs:
+  report:
+    name: Report the scheduled run
+    if: github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write # open and close the issue
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WORKFLOW: ${{ github.event.workflow_run.name }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - name: Open or close the issue
+        run: |
+          export TITLE="Scheduled run failing: $WORKFLOW"
+          # Only issues opened by this workflow count, whatever others are named.
+          issue=$(gh issue list --state open --app github-actions --limit 100 \
+            --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          case "$CONCLUSION" in
+            success)
+              if [ -n "$issue" ]; then
+                gh issue close "$issue" --comment "The scheduled run passes again: $RUN_URL"
+              fi
+              ;;
+            failure | timed_out | startup_failure)
+              if [ -z "$issue" ]; then
+                gh issue create --title "$TITLE" \
+                  --body "The scheduled run of the $WORKFLOW workflow failed: $RUN_URL. This issue closes itself when a later scheduled run passes."
+              fi
+              ;;
+            *) echo "nothing to report for $CONCLUSION" ;;
+          esac

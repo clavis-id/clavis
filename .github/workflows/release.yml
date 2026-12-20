@@ -57,3 +57,13 @@ jobs:
         if: env.SIGN == 'true'
         with:
           subject-checksums: dist/checksums.txt
+      # Last, so a finding does not leave the draft without provenance. If this
+      # step fails, do not publish the draft.
+      - name: Scan the images for known vulnerabilities
+        run: |
+          image="ghcr.io/clavis-id/clavis:${GITHUB_REF_NAME#v}"
+          for arch in amd64 arm64; do
+            docker pull --quiet --platform "linux/$arch" "$image"
+            docker tag "$image" "clavis-scan:$arch"
+            make scan-image IMAGE="clavis-scan:$arch"
+          done
