@@ -78,7 +78,9 @@ of the product. No change merges without the tests described here.
   authorization code flow (confidential and public clients), userinfo and the client
   credentials grant against a TLS server (`interop_test.go`).
 - Static and supply chain analysis: `govulncheck`, `gosec` through golangci-lint, CodeQL,
-  gitleaks, OSSF Scorecard, dependency review on pull requests.
+  gitleaks, OSSF Scorecard, dependency review on pull requests. osv-scanner checks the
+  container images before a release, and the images of the latest release every night. A
+  scheduled run that fails opens an issue, and the next one that passes closes it.
 
 ### Migration tests
 

@@ -34,6 +34,7 @@ make release-snapshot  Build release archives and images locally without publish
 make lint              Run golangci-lint and actionlint
 make fmt               Format Go code
 make vuln              Report known vulnerabilities
+make scan-image        Report known vulnerabilities in a container image (IMAGE=name)
 make check             Run everything CI runs on pull requests
 ```
 

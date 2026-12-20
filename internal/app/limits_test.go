@@ -108,7 +108,9 @@ wait:
 	}
 	close(h.resume)
 	for ; ended < n; ended++ {
-		<-results
+		if err := <-results; !errors.Is(err, ErrInvalidCredentials) {
+			t.Errorf("a verified attempt ended with %v, want %v", err, ErrInvalidCredentials)
+		}
 	}
 	if len(h.verified) != MaxSignInFailures {
 		t.Errorf("%d passwords verified, want %d", len(h.verified), MaxSignInFailures)

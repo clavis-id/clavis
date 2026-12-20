@@ -40,6 +40,12 @@ jobs:
           # Apache-2.0; GitHub adds LicenseRef-scancode-dco-1.1 for its
           # ContributorAgreement.txt, the Developer Certificate of Origin that
           # contributors sign off, which sets no terms for users.
+          # github.com/golangci/golangci-lint/v2 and its linter
+          # github.com/OpenPeeDeeP/depguard/v2 are GPL-3.0. They only run as
+          # development tools, from tools/golangci-lint, and are never part of
+          # Clavis: .golangci.yml forbids importing them.
           allow-dependencies-licenses: >-
             pkg:golang/github.com/a-h/templ,
-            pkg:golang/github.com/sassoftware/relic/v8
+            pkg:golang/github.com/sassoftware/relic/v8,
+            pkg:golang/github.com/golangci/golangci-lint/v2,
+            pkg:golang/github.com/OpenPeeDeeP/depguard/v2

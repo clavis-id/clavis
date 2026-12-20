@@ -47,6 +47,12 @@ linters:
           deny:
             - pkg: github.com/stretchr/testify
               desc: use the standard testing package with github.com/google/go-cmp
+        gpl-tools:
+          deny:
+            - pkg: github.com/golangci/golangci-lint
+              desc: GPL-3.0; only a development tool, never part of Clavis
+            - pkg: github.com/OpenPeeDeeP/depguard
+              desc: GPL-3.0; only a development tool, never part of Clavis
     errorlint:
       errorf: true
       asserts: true

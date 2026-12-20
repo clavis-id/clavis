@@ -1,0 +1,40 @@
+name: Published image
+
+# Scans the image of the latest release, pre-releases included, for
+# vulnerabilities found after it was published. Nightly failures open an issue
+# (nightly-report.yml).
+on:
+  schedule:
+    - cron: "5 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Scan the latest release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan the images for known vulnerabilities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+          test -n "$tag" || { echo "no published release found"; exit 1; }
+          image="ghcr.io/clavis-id/clavis:${tag#v}"
+          echo "scanning $image"
+          status=0
+          for arch in amd64 arm64; do
+            docker pull --quiet --platform "linux/$arch" "$image"
+            docker tag "$image" "clavis-scan:$arch"
+            make scan-image IMAGE="clavis-scan:$arch" || status=1
+          done
+          exit "$status"

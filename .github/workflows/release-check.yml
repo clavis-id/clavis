@@ -38,7 +38,7 @@ jobs:
         with:
           distribution: goreleaser
           # Keep in step with tools/goreleaser.
-          version: v2.20.3
+          version: v2.20.6
           args: release --snapshot --clean --skip=sign
       - name: Release binary size
         run: |
@@ -55,3 +55,10 @@ jobs:
           curl -sf http://127.0.0.1:8080/oauth2/jwks > /dev/null
           docker stop -t 30 clavis
           test "$(docker inspect clavis --format '{{.State.ExitCode}}')" = 0
+      - name: Scan the images for known vulnerabilities
+        run: |
+          for arch in amd64 arm64; do
+            image=$(docker images --format '{{.Repository}}:{{.Tag}}' "ghcr.io/clavis-id/clavis:*-$arch" | head -n 1)
+            echo "scanning $image"
+            make scan-image IMAGE="$image"
+          done
