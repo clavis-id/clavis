@@ -14,6 +14,13 @@ updates:
     groups:
       go-modules:
         patterns: ["*"]
+    ignore:
+      # goose 3.30 and newer require modernc.org/libc v1.80.2, while
+      # modernc.org/sqlite v1.64.0 pins v1.80.1 and asks downstream modules to
+      # require exactly the version it pins. Remove this entry when a sqlite
+      # release pins a libc at least as new as the one goose requires.
+      - dependency-name: github.com/pressly/goose/v3
+        versions: [">= 3.30.0"]
 
   # Base image of the released container.
   - package-ecosystem: docker
