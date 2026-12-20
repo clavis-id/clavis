@@ -38,7 +38,7 @@ jobs:
         with:
           distribution: goreleaser
           # Keep in step with tools/goreleaser.
-          version: v2.20.3
+          version: v2.20.6
           args: release --snapshot --clean --skip=sign
       - name: Release binary size
         run: |
